@@ -1,0 +1,24 @@
+# Practical 9: K-Means Clustering Algorithm
+data(iris)
+x <- scale(iris[, 1:4])
+# Elbow method to find optimal k
+set.seed(123)
+wss <- sapply(1:10, function(k) kmeans(x, centers = k, nstart = 20)$tot.withinss)
+cat("Total within-cluster sum of squares for k = 1 to 10:\n")
+print(round(wss, 2))
+# K-Means with k = 3
+set.seed(123)
+km <- kmeans(x, centers = 3, nstart = 25)
+cat("\nCluster sizes:", km$size, "\n")
+cat("\nCluster centers (scaled):\n")
+print(round(km$centers, 3))
+cat("\nBetween SS / Total SS:", round(km$betweenss / km$totss * 100, 2), "%\n")
+cat("\nComparison of clusters with actual species:\n")
+print(table(Cluster = km$cluster, Species = iris$Species))
+png("p9_plot.png", width = 1000, height = 450, res = 110)
+par(mfrow = c(1, 2))
+plot(1:10, wss, type = "b", pch = 19, col = "blue", xlab = "Number of clusters k",
+ ylab = "Within SS", main = "Elbow Method")
+plot(iris$Petal.Length, iris$Petal.Width, col = km$cluster + 1, pch = 19,
+ xlab = "Petal Length", ylab = "Petal Width", main = "K-Means Clusters (k = 3)")
+invisible(dev.off())
