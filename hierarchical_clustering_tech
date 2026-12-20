@@ -1,0 +1,28 @@
+# Practical 10: Hierarchical Clustering Techniques
+data(USArrests)
+cat("Dataset (first 6 rows):\n")
+print(head(USArrests))
+x <- scale(USArrests)
+d <- dist(x, method = "euclidean")
+# Agglomerative clustering with different linkage methods
+hc_complete <- hclust(d, method = "complete")
+hc_average <- hclust(d, method = "average")
+hc_single <- hclust(d, method = "single")
+print(hc_complete)
+# Cut tree into 4 clusters
+groups <- cutree(hc_complete, k = 4)
+cat("Number of states in each cluster (complete linkage):\n")
+print(table(groups))
+cat("\nCluster means (original values):\n")
+print(round(aggregate(USArrests, by = list(Cluster = groups), FUN = mean), 2))
+cat("\nStates in cluster 1:\n")
+print(names(groups[groups == 1]))
+cat("\nCluster sizes by linkage method (k = 4):\n")
+print(rbind(Complete = table(cutree(hc_complete, 4)),
+ Average = table(cutree(hc_average, 4)),
+ Single = table(cutree(hc_single, 4))))
+png("p10_plot.png", width = 1100, height = 600, res = 110)
+plot(hc_complete, cex = 0.6, hang = -1, main = "Dendrogram - Complete Linkage", xlab = 
+"States", sub = "")
+rect.hclust(hc_complete, k = 4, border = 2:5)
+invisible(dev.off())
