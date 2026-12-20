@@ -1,0 +1,43 @@
+# Practical 1: R Programming Concepts and Data Structures
+# Variables and data types
+name <- "Data Mining"
+marks <- 85.5
+roll <- 2L
+passed <- TRUE
+cat("NAME: Aakash Ratnakar Narkhede", name, "| Class:", class(name), "\n")
+cat("Marks:", marks, "| Class:", class(marks), "\n")
+cat("Roll:", roll, "| Class:", class(roll), "\n")
+cat("Passed:", passed, "| Class:", class(passed), "\n\n")
+# Vector
+v <- c(10, 20, 30, 40, 50)
+cat("Vector:", v, "\n")
+cat("Sum:", sum(v), " Mean:", mean(v), " Max:", max(v), "\n\n")
+# Matrix
+m <- matrix(1:6, nrow = 2, ncol = 3)
+cat("Matrix:\n"); print(m)
+cat("Transpose:\n"); print(t(m))
+# Array
+a <- array(1:12, dim = c(2, 3, 2))
+cat("\nArray (2x3x2):\n"); print(a)
+# List
+student <- list(name = "Rahul", age = 22, subjects = c("DM", "DW", "R"))
+cat("List:\n"); print(student)
+# Factor
+grade <- factor(c("A", "B", "A", "C", "B", "A"))
+cat("Factor:\n"); print(grade)
+cat("Levels:", levels(grade), "\n"); print(table(grade))
+# Data Frame
+df <- data.frame(Roll = 1:4,
+ Name = c("Amit", "Neha", "Ravi", "Pooja"),
+ Marks = c(78, 92, 65, 88))
+cat("\nData Frame:\n"); print(df)
+cat("Structure:\n"); str(df)
+cat("Students with Marks > 75:\n"); print(df[df$Marks > 75, ])
+# Control structures and function
+result <- function(m) {
+ if (m >= 75) "Distinction" else if (m >= 60) "First Class" else "Pass"
+}
+cat("\nResults using for loop and function:\n")
+for (i in 1:nrow(df)) {
+ cat(df$Name[i], ":", df$Marks[i], "->", result(df$Marks[i]), "\n")
+}
