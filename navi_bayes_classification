@@ -1,0 +1,29 @@
+# Practical 4: Naive Bayes Classification Algorithm
+library(e1071)
+data(iris)
+set.seed(123)
+idx <- sample(1:nrow(iris), 0.7 * nrow(iris))
+train <- iris[idx, ]
+test <- iris[-idx, ]
+# Build Naive Bayes model
+model <- naiveBayes(Species ~ ., data = train)
+cat("A-priori probabilities:\n")
+print(round(model$apriori / sum(model$apriori), 3))
+cat("\nConditional probabilities (mean and sd) for Petal.Length:\n")
+print(round(model$tables$Petal.Length, 3))
+# Prediction
+pred <- predict(model, test)
+cm <- table(Predicted = pred, Actual = test$Species)
+cat("\nConfusion Matrix:\n")
+print(cm)
+cat("\nAccuracy:", round(sum(diag(cm)) / sum(cm) * 100, 2), "%\n")
+# Class probabilities for first 5 test records
+cat("\nPosterior probabilities (first 5 test rows):\n")
+print(round(predict(model, test[1:5, ], type = "raw"), 4))
+png("p4_plot.png", width = 900, height = 550, res = 110)
+plot(test$Petal.Length, test$Petal.Width, col = as.integer(pred) + 1, pch = 19,
+ xlab = "Petal Length", ylab = "Petal Width", main = "Naive Bayes Predictions on Test Data")
+wrong <- pred != test$Species
+points(test$Petal.Length[wrong], test$Petal.Width[wrong], pch = 4, cex = 2.5, lwd = 2)
+legend("topleft", legend = c(levels(pred), "Misclassified"), col = c(2:4, 1), pch = c(19, 19, 19, 4))
+invisible(dev.off())
