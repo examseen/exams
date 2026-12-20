@@ -1,0 +1,24 @@
+# Practical 3: Decision Tree Classification Algorithm
+library(rpart)
+library(rpart.plot)
+data(iris)
+set.seed(123)
+idx <- sample(1:nrow(iris), 0.7 * nrow(iris))
+train <- iris[idx, ]
+test <- iris[-idx, ]
+cat("Training rows:", nrow(train), " Testing rows:", nrow(test), "\n\n")
+# Build decision tree model
+model <- rpart(Species ~ ., data = train, method = "class")
+print(model)
+# Prediction on test data
+pred <- predict(model, test, type = "class")
+cm <- table(Predicted = pred, Actual = test$Species)
+cat("\nConfusion Matrix:\n")
+print(cm)
+cat("\nAccuracy:", round(sum(diag(cm)) / sum(cm) * 100, 2), "%\n")
+# Predict a new flower
+new <- data.frame(Sepal.Length = 6.1, Sepal.Width = 2.8, Petal.Length = 4.7, Petal.Width = 1.2)
+cat("Predicted species for new flower:", as.character(predict(model, new, type = "class")), "\n")
+png("p3_plot.png", width = 900, height = 600, res = 110)
+rpart.plot(model, main = "Decision Tree for Iris Dataset", extra = 104)
+invisible(dev.off())
