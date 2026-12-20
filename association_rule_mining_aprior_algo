@@ -1,0 +1,31 @@
+# Practical 7: Association Rule Mining using Apriori Algorithm
+library(arules)
+# Small market basket example
+trans_list <- list(
+ c("Bread", "Milk"),
+ c("Bread", "Diaper", "Beer", "Eggs"),
+ c("Milk", "Diaper", "Beer", "Cola"),
+ c("Bread", "Milk", "Diaper", "Beer"),
+ c("Bread", "Milk", "Diaper", "Cola")
+)
+trans <- as(trans_list, "transactions")
+cat("Transactions:\n")
+inspect(trans)
+cat("\nItem frequency (support):\n")
+print(round(itemFrequency(trans), 2))
+rules <- apriori(trans, parameter = list(supp = 0.4, conf = 0.7, minlen = 2),
+ control = list(verbose = FALSE))
+cat("\nRules found (support >= 0.4, confidence >= 0.7):", length(rules), "\n")
+inspect(sort(rules, by = "lift"))
+# Apriori on Groceries dataset
+data(Groceries)
+cat("\nGroceries dataset:", length(Groceries), "transactions,", ncol(Groceries), "items\n")
+g_rules <- apriori(Groceries, parameter = list(supp = 0.01, conf = 0.5),
+ control = list(verbose = FALSE))
+cat("Rules found (support >= 0.01, confidence >= 0.5):", length(g_rules), "\n")
+cat("\nTop 5 rules by lift:\n")
+inspect(head(sort(g_rules, by = "lift"), 5))
+png("p7_plot.png", width = 900, height = 500, res = 110)
+itemFrequencyPlot(Groceries, topN = 10, type = "absolute", col = "steelblue",
+ main = "Top 10 Frequent Items in Groceries")
+invisible(dev.off())
