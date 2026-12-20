@@ -1,0 +1,29 @@
+# Practical 5: K-Nearest Neighbor (KNN) Classification Algorithm
+library(class)
+data(iris)
+normalize <- function(x) (x - min(x)) / (max(x) - min(x))
+iris_n <- as.data.frame(lapply(iris[, 1:4], normalize))
+set.seed(123)
+idx <- sample(1:nrow(iris), 0.7 * nrow(iris))
+train_x <- iris_n[idx, ]
+test_x <- iris_n[-idx, ]
+train_y <- iris$Species[idx]
+test_y <- iris$Species[-idx]
+# KNN with k = 5
+pred <- knn(train = train_x, test = test_x, cl = train_y, k = 5)
+cm <- table(Predicted = pred, Actual = test_y)
+cat("Confusion Matrix (k = 5):\n")
+print(cm)
+cat("\nAccuracy:", round(sum(diag(cm)) / sum(cm) * 100, 2), "%\n")
+# Accuracy for different values of k
+acc <- sapply(1:15, function(k) {
+ p <- knn(train_x, test_x, train_y, k = k)
+ round(mean(p == test_y) * 100, 2)
+})
+cat("\nAccuracy for k = 1 to 15:\n")
+print(data.frame(k = 1:15, Accuracy = acc))
+cat("Best k:", which.max(acc), "\n")
+png("p5_plot.png", width = 900, height = 500, res = 110)
+plot(1:15, acc, type = "b", pch = 19, col = "blue", xlab = "k value",
+ ylab = "Accuracy (%)", main = "KNN Accuracy for different k")
+invisible(dev.off())
