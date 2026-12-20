@@ -1,0 +1,38 @@
+# Practical 2: Data Pre-processing Techniques
+data <- airquality
+cat("Dataset dimension:", dim(data), "\n")
+print(head(data))
+# 1. Handling missing values
+cat("\nMissing values in each column:\n")
+print(colSums(is.na(data)))
+data$Ozone[is.na(data$Ozone)] <- round(mean(data$Ozone, na.rm = TRUE), 1)
+data$Solar.R[is.na(data$Solar.R)] <- median(data$Solar.R, na.rm = TRUE)
+cat("\nMissing values after mean/median imputation:\n")
+print(colSums(is.na(data)))
+# 2. Removing duplicate records
+dup <- rbind(data, data[1:3, ])
+cat("\nRows with duplicates:", nrow(dup), " After removing:", nrow(unique(dup)), "\n")
+# 3. Min-Max normalization
+minmax <- function(x) (x - min(x)) / (max(x) - min(x))
+norm <- as.data.frame(lapply(data[, 1:4], minmax))
+cat("\nMin-Max normalized data (first 5 rows):\n")
+print(round(head(norm, 5), 3))
+# 4. Z-score standardization
+z <- as.data.frame(scale(data[, 1:4]))
+cat("\nZ-score standardized data (first 5 rows):\n")
+print(round(head(z, 5), 3))
+# 5. Discretization (binning) of Temp
+data$TempLevel <- cut(data$Temp, breaks = c(50, 70, 85, 100),
+ labels = c("Low", "Medium", "High"))
+cat("\nTemperature binning:\n")
+print(table(data$TempLevel))
+# 6. Outlier detection using IQR
+out <- boxplot.stats(data$Ozone)$out
+cat("\nOutliers in Ozone:", out, "\n")
+clean <- data[!data$Ozone %in% out, ]
+cat("Rows before:", nrow(data), " after removing outliers:", nrow(clean), "\n")
+png("p2_plot.png", width = 1000, height = 450, res = 110)
+par(mfrow = c(1, 2))
+boxplot(data$Ozone, main = "Ozone - Before", col = "tomato")
+boxplot(clean$Ozone, main = "Ozone - After removing outliers", col = "lightgreen")
+invisible(dev.off())
